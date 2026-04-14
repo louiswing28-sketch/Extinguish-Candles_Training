@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Breathing Exercise - iPad Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* iPad Pro Premium Dark Theme - Calmer Colors */
+        body {
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            overflow: hidden; 
+            touch-action: none;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+        }
+
+        /* Minimalist Stand instead of a Cake */
+        .stand {
+            width: 80%;
+            max-width: 600px;
+            height: 40px;
+            background: linear-gradient(to bottom, #475569, #1e293b);
+            border-radius: 12px;
+            position: relative;
+            margin: 0 auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 2px 5px rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Candle Styling */
+        .candle-container {
+            position: absolute;
+            bottom: 30px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            width: 100%;
+            padding: 0 40px;
+            box-sizing: border-box;
+        }
+
+        /* Calmer, uniform candles */
+        .candle {
+            width: 24px;
+            height: 80px;
+            background: linear-gradient(to right, #f1f5f9, #94a3b8);
+            border-radius: 4px;
+            position: relative;
+            box-shadow: inset -2px 0 5px rgba(0,0,0,0.1), 0 5px 5px rgba(0,0,0,0.2);
+        }
+
+        .wick {
+            width: 4px;
+            height: 12px;
+            background: #1f2937;
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            border-radius: 2px;
+        }
+
+        /* Flame Animation */
+        .flame {
+            width: 24px;
+            height: 40px;
+            background: radial-gradient(ellipse at bottom, #fef08a 10%, #f97316 60%, transparent 100%);
+            border-radius: 50% 50% 20% 20%;
+            position: absolute;
+            top: -45px;
+            left: 0px;
+            transform-origin: bottom center;
+            animation: flicker 0.15s infinite alternate;
+            filter: drop-shadow(0 0 15px rgba(249, 115, 22, 0.8));
+            transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+            z-index: 10;
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1) rotate(-1deg); opacity: 0.9; }
+            25% { transform: scale(1.02) rotate(1deg); opacity: 1; }
+            50% { transform: scale(0.98) rotate(0deg); opacity: 0.85; }
+            75% { transform: scale(1.01) rotate(1deg); opacity: 0.95; }
+            100% { transform: scale(1) rotate(0deg); opacity: 0.9; }
+        }
+
+        /* Extinguished state */
+        .candle.out .flame {
+            opacity: 0;
+            transform: scale(0) translateY(-20px);
+        }
+
+        .smoke {
+            position: absolute;
+            top: -30px;
+            left: 5px;
+            width: 10px;
+            height: 10px;
+            background: rgba(255,255,255,0.4);
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .candle.out .smoke {
+            animation: riseSmoke 2s ease-out forwards;
+        }
+
+        @keyframes riseSmoke {
+            0% { transform: translateY(0) scale(1); opacity: 0.8; }
+            100% { transform: translateY(-60px) scale(4); opacity: 0; }
+        }
+
+        /* Volume/Breath Meter */
+        .meter-container {
+            width: 250px;
+            height: 24px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 0 auto;
+            position: relative;
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, #94a3b8, #cbd5e1); /* Default grey */
+            transition: width 0.1s linear, background 0.3s ease;
+        }
+        
+        .meter-fill.active {
+            background: linear-gradient(to right, #34d399, #10b981); /* Green when hitting target */
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-6">
+
+    <!-- Start / Permission Screen -->
+    <div id="startScreen" class="glass-panel p-10 max-w-lg w-full text-center absolute z-50 transition-opacity duration-500">
+        <div class="mb-6 inline-flex items-center justify-center w-20 h-20 rounded-full bg-emerald-500/20 text-emerald-400">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+        </div>
+        <h1 class="text-3xl font-bold text-white mb-4">Breathing Exercise</h1>
+        <p class="text-slate-300 mb-8 text-lg">Practice your sustained breathing. Take a deep breath and blow gently and steadily into the iPad for 10 seconds to put out all the candles.</p>
+        
+        <button onclick="requestMicrophone()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-4 px-8 rounded-2xl shadow-lg transition duration-200 text-xl transform hover:scale-105 active:scale-95">
+            Allow Microphone & Start
+        </button>
+        <p id="errorMsg" class="text-red-400 mt-4 hidden">Microphone access denied. Please allow it in your settings.</p>
+    </div>
+
+    <!-- Main Game Area (Hidden initially) -->
+    <div id="gameScreen" class="w-full max-w-4xl flex flex-col items-center opacity-0 pointer-events-none transition-opacity duration-1000">
+        
+        <!-- Header & Stats -->
+        <div class="text-center mb-16">
+            <h2 class="text-3xl font-bold text-white mb-2 drop-shadow-md">Keep breathing steadily...</h2>
+            <p class="text-xl text-slate-300"><span id="candlesLeft" class="font-bold text-emerald-400 text-2xl">10</span> seconds to go</p>
+            
+            <div class="mt-6 flex flex-col items-center gap-2">
+                <span class="text-xs text-slate-400 uppercase tracking-widest font-semibold">Breath Strength</span>
+                <div class="meter-container">
+                    <div id="meterFill" class="meter-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- The Stand and Candles -->
+        <div class="w-full mt-24 relative">
+            <div class="stand">
+                <div class="candle-container" id="candles">
+                    <!-- 10 Candles generated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Success Modal -->
+        <div id="successScreen" class="glass-panel p-8 mt-20 text-center transform scale-95 opacity-0 transition-all duration-500 pointer-events-none absolute">
+            <h2 class="text-4xl font-bold text-emerald-400 mb-4">Excellent Work!</h2>
+            <p class="text-white text-lg mb-6">You maintained your focus and breath perfectly for 10 seconds.</p>
+            <button onclick="resetGame()" class="bg-white/10 hover:bg-white/20 text-white border border-white/30 font-bold py-3 px-8 rounded-xl transition duration-200">
+                Practice Again
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        const NUM_CANDLES = 10;
+        const candlesContainer = document.getElementById('candles');
+        const candlesLeftText = document.getElementById('candlesLeft');
+        const meterFill = document.getElementById('meterFill');
+        const startScreen = document.getElementById('startScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const successScreen = document.getElementById('successScreen');
+        const errorMsg = document.getElementById('errorMsg');
+
+        let audioContext;
+        let analyser;
+        let microphone;
+        let dataArray;
+        let animationId;
+        
+        // Game State
+        let litCandles = [];
+        let accumulatedBlowTimeMs = 0;
+        let lastTimestamp = 0;
+
+        // Generate Candles
+        function createCandles() {
+            candlesContainer.innerHTML = '';
+            litCandles = [];
+            for (let i = 0; i < NUM_CANDLES; i++) {
+                const candle = document.createElement('div');
+                candle.className = 'candle';
+                candle.innerHTML = `
+                    <div class="flame"></div>
+                    <div class="wick"></div>
+                    <div class="smoke"></div>
+                `;
+                candlesContainer.appendChild(candle);
+                litCandles.push(candle);
+            }
+            updateCandleCount();
+        }
+
+        function updateCandleCount() {
+            candlesLeftText.innerText = litCandles.length;
+        }
+
+        // Microphone Logic
+        async function requestMicrophone() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = audioContext.createAnalyser();
+                analyser.fftSize = 512;
+                analyser.smoothingTimeConstant = 0.5; // Smoother for steady breath tracking
+                
+                microphone = audioContext.createMediaStreamSource(stream);
+                microphone.connect(analyser);
+                
+                dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+                startScreen.style.opacity = '0';
+                startScreen.style.pointerEvents = 'none';
+                
+                setTimeout(() => {
+                    gameScreen.style.opacity = '1';
+                    gameScreen.style.pointerEvents = 'auto';
+                    createCandles();
+                    lastTimestamp = performance.now();
+                    animationId = requestAnimationFrame(processAudio);
+                }, 500);
+
+            } catch (err) {
+                console.error("Microphone access denied:", err);
+                errorMsg.classList.remove('hidden');
+            }
+        }
+
+        function processAudio(timestamp) {
+            if (litCandles.length === 0) return; 
+
+            // Calculate Delta Time (time passed since last frame)
+            const dt = timestamp - lastTimestamp;
+            lastTimestamp = timestamp;
+
+            analyser.getByteFrequencyData(dataArray);
+            
+            // Calculate average volume focusing on low frequencies (breath/wind)
+            let sum = 0;
+            const focusLength = Math.min(50, dataArray.length); 
+            for (let i = 0; i < focusLength; i++) {
+                sum += dataArray[i];
+            }
+            let averageVolume = sum / focusLength;
+
+            // Update Breath Meter UI
+            let volumePercent = Math.min(100, (averageVolume / 100) * 100);
+            meterFill.style.width = `${volumePercent}%`;
+
+            // ----- THE SUSTAINED BREATH MECHANIC -----
+            // Threshold is relatively low. We want gentle, steady breathing, not forceful bursts.
+            if (averageVolume > 25) { 
+                
+                // Visual feedback: Meter turns green when breathing steadily
+                meterFill.classList.add('active');
+                
+                // Accumulate time blown
+                accumulatedBlowTimeMs += dt; 
+                
+                // Make flames react (lean slightly to show wind effect)
+                litCandles.forEach(candle => {
+                    const flame = candle.querySelector('.flame');
+                    if(flame) {
+                        flame.style.transform = `scale(0.9) rotate(25deg)`;
+                    }
+                });
+
+                // Check if 1 full second (1000ms) of blowing has been reached
+                if (accumulatedBlowTimeMs >= 1000) { 
+                    extinguishNextCandle();
+                    accumulatedBlowTimeMs -= 1000; // Reset for the next candle
+                }
+
+            } else {
+                // Visual feedback: Meter goes grey if they stop or breathe too lightly
+                meterFill.classList.remove('active');
+
+                // If they stop breathing, we just pause the timer. 
+                // We don't reset it, to prevent frustration, but they must resume to finish.
+                
+                // Reset flame posture
+                litCandles.forEach(candle => {
+                    const flame = candle.querySelector('.flame');
+                    if(flame) {
+                        flame.style.transform = ``; 
+                    }
+                });
+            }
+
+            animationId = requestAnimationFrame(processAudio);
+        }
+
+        function extinguishNextCandle() {
+            if (litCandles.length === 0) return;
+            
+            // Pick the leftmost candle in the sequence
+            const candle = litCandles.shift(); 
+            candle.classList.add('out');
+            
+            updateCandleCount();
+
+            // Check Win Condition
+            if (litCandles.length === 0) {
+                meterFill.style.width = '0%';
+                meterFill.classList.remove('active');
+                cancelAnimationFrame(animationId);
+                showSuccess();
+            }
+        }
+
+        function showSuccess() {
+            successScreen.style.opacity = '1';
+            successScreen.style.pointerEvents = 'auto';
+            successScreen.style.transform = 'scale(1)';
+            successScreen.style.position = 'relative';
+        }
+
+        function resetGame() {
+            successScreen.style.opacity = '0';
+            successScreen.style.pointerEvents = 'none';
+            successScreen.style.transform = 'scale(0.95)';
+            successScreen.style.position = 'absolute';
+            
+            accumulatedBlowTimeMs = 0;
+            createCandles();
+            lastTimestamp = performance.now();
+            animationId = requestAnimationFrame(processAudio);
+        }
+    </script>
+</body>
+</html>
